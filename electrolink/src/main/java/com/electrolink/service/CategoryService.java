@@ -27,6 +27,7 @@ public class CategoryService {
         Category existeCategory = categoryRepository.findById(id).orElseThrow(()-> new RuntimeException("Category not found with id:" + id));
         existeCategory.setName(category.getName());
         existeCategory.setDescription(category.getDescription());
+        existeCategory.setImageUrl(category.getImageUrl());
 
         return categoryRepository.save(existeCategory);
     }

@@ -5,6 +5,7 @@ import com.electrolink.model.Product;
 import com.electrolink.repository.ProductRepository;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @Service
@@ -64,6 +65,19 @@ public class ProductService {
             return productRepository.findByCategoryId(categoryId);
         }
 
+        return productRepository.findAll();
+    }
+
+    public List<Product> getProductByPrice(BigDecimal lowPrice, BigDecimal highPrice){
+        if (lowPrice != null && highPrice != null) {
+            return productRepository.findByPriceIsBetween(lowPrice, highPrice);
+        }
+        if (lowPrice != null) {
+            return productRepository.findByPriceGreaterThanEqual(lowPrice);
+        }
+        if(highPrice != null){
+            return productRepository.findByPriceLessThanEqual(highPrice);
+        }
         return productRepository.findAll();
     }
 }
