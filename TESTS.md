@@ -10,7 +10,7 @@
 | Version testée | Commit « docs: add ElectroLink project README » |
 | Testeuse | Hasnae Aqajjef |
 | Date d'exécution | 04/11/2026 |
-| Type de campagne | Tests fonctionnels manuels, tests négatifs et tests de sécurité de base (approche boîte grise) |
+| Type de campagne | Tests fonctionnels manuels, tests négatifs, tests de sécurité de base et tests d'API avec Postman (approche boîte grise) |
 
 ## 2. Objectif
 
@@ -23,12 +23,12 @@ Vérifier le bon fonctionnement du catalogue public et du tableau de bord admini
 - Authentification administrateur (connexion, déconnexion, gestion de session, token)
 - Gestion des produits : création, recherche, filtrage, modification, suppression, validations
 - Gestion des catégories : création, suppression, validations, doublons, injection de script
-- Sécurité de l'API produits sans authentification (Postman)
+- Tests d'API avec Postman : sécurité sans token, login, validation des données avec token (assertions automatisées)
 
 **Non couverts dans cette campagne**
 - Tests de performance et de charge
 - Compatibilité multi-navigateurs et responsive mobile
-- Tests automatisés
+- Tests unitaires (JUnit) et tests automatisés de l'interface (Selenium)
 
 Remarque : l'application ne comporte pas de gestion des utilisateurs. Seul le compte administrateur a accès au tableau de bord.
 
@@ -107,6 +107,13 @@ Remarque : l'application ne comporte pas de gestion des utilisateurs. Seul le co
 | TC-SEC-002 | Création d'un produit sans token | POST /api/products | 401/403 + aucune insertion en base | 403, aucune insertion en base | ✅ PASS |
 | TC-SEC-003 | Suppression d'un produit sans token | DELETE /api/products/{id} | 401/403 + produit toujours en base | 403, produit toujours présent en base | ✅ PASS |
 
+### 6.6 Tests API automatisés (Postman, avec token)
+
+| ID | Cas de test | Requête | Résultat attendu | Résultat obtenu | Statut |
+|---|---|---|---|---|---|
+| TC-API-001 | Login API et récupération du token | POST /api/auth/login | 200 + token JWT + rôle ADMIN | 200, token renvoyé, rôle ADMIN | ✅ PASS |
+| TC-API-002 | Création d'un produit avec prix négatif via l'API | POST /api/products, token admin, price = -50 | 400 Bad Request, aucune insertion en base | **200 OK**, produit créé avec un prix négatif | ❌ FAIL (BUG-007) |
+
 ## 7. Synthèse
 
 ### 7.1 Par module
@@ -118,16 +125,16 @@ Remarque : l'application ne comporte pas de gestion des utilisateurs. Seul le co
 | Produits | 11 | 8 | 3 |
 | Catégories | 4 | 1 | 3 |
 | Sécurité API | 3 | 3 | 0 |
-| **Total** | **31** | **24** | **7** |
+| API automatisée (Postman) | 2 | 1 | 1 |
+| **Total** | **33** | **25** | **8** |
 
 ### 7.2 Indicateurs
 
-- Cas de test exécutés : 31 / 31
-- Taux de réussite : **77 %** (24 / 31)
-- Cas de test échoués : 7
-- Anomalies distinctes détectées : **6** (0 bloquante, 0 critique, 3 majeures, 3 mineures)
+- Cas de test exécutés : 33 / 33
+- Taux de réussite : **76 %** (25 / 33)
+- Anomalies distinctes détectées : **7** (0 bloquante, 0 critique, 4 majeures, 3 mineures)
 
-Remarque : 7 cas de test ont échoué pour 6 anomalies, car BUG-001 est à l'origine de deux échecs (TC-PROD-001 et TC-CAT-001). L'ensemble des anomalies concerne l'espace d'administration : la partie publique ne présente aucun défaut.
+Remarque : 8 cas de test ont échoué pour 7 anomalies, car BUG-001 est à l'origine de deux échecs (TC-PROD-001 et TC-CAT-001). L'ensemble des anomalies concerne l'espace d'administration : la partie publique ne présente aucun défaut.
 
 ## 8. Anomalies détectées
 
@@ -139,6 +146,7 @@ Remarque : 7 cas de test ont échoué pour 6 anomalies, car BUG-001 est à l'ori
 | BUG-004 | [Catégories] Il est possible de créer deux catégories portant le même nom | TC-CAT-002 | Mineure | Moyenne | Nouveau |
 | BUG-005 | [Produits] Il est possible de créer deux produits portant le même nom | TC-PROD-011 | Mineure | Basse | Nouveau |
 | BUG-006 | [Catégories] La suppression d'une catégorie contenant des produits renvoie 403 Forbidden au lieu d'un refus explicite | TC-CAT-004 | Majeure | Moyenne | Nouveau |
+| BUG-007 | [Produits] L'API accepte un prix négatif : aucune validation côté back-end | TC-API-002 | Majeure | Haute | Nouveau |
 
 ### Détail des anomalies
 
@@ -179,13 +187,23 @@ Remarque : 7 cas de test ont échoué pour 6 anomalies, car BUG-001 est à l'ori
 - Obtenu : DELETE http://localhost:9090/api/categories/16 → 403 Forbidden, alors que l'administrateur est authentifié.
 - Impact : l'administrateur pense ne pas avoir les droits, alors que le refus est dû à la présence de produits liés. Aucune indication ne lui permet de comprendre ni de résoudre le problème.
 
+**BUG-007 — Absence de validation du prix côté back-end**
+- Étapes : dans Postman, exécuter POST /api/auth/login pour obtenir le token → envoyer POST /api/products avec le header Authorization: Bearer <token> et un body valide contenant "price": -50.
+- Attendu : 400 Bad Request avec un message indiquant que le prix doit être positif ; aucune insertion en base.
+- Obtenu : 200 OK, le produit est créé avec un prix de -50.
+- Impact : la validation du prix n'existe que dans le formulaire React. Toute donnée envoyée directement à l'API (script, outil, futur client mobile, erreur d'intégration) contourne ce contrôle, et un prix négatif peut apparaître dans le catalogue public et dans le message de commande WhatsApp.
+- Justification de la sévérité : majeure et non critique, car seul un administrateur authentifié peut appeler cet endpoint (le test sans token renvoie 403).
+- Recommandation : ajouter des annotations de validation sur le DTO (ex. @Positive sur le prix, @NotBlank et @Size sur le nom) et @Valid dans le contrôleur, combinées au gestionnaire d'erreurs global renvoyant 400.
+- Remarque méthodologique : une première exécution renvoyait 403 car le token n'était pas transmis. Le test a été corrigé (héritage de l'authentification de la collection) avant de conclure à l'anomalie.
+
 ### Analyse transverse
 
 BUG-002 et BUG-006 présentent le même symptôme : une erreur liée aux données (champ trop long, contrainte de clé étrangère) est renvoyée sous forme de **403 Forbidden** à un administrateur authentifié. La cause probable est commune : les exceptions côté back-end ne sont pas gérées, Spring Boot redirige alors vers son endpoint d'erreur interne (/error), qui est bloqué par la configuration de Spring Security. Une correction unique est recommandée : un gestionnaire d'erreurs global (@ControllerAdvice) renvoyant des codes adaptés (400, 409) avec des messages explicites, et l'autorisation de l'endpoint /error.
 
+BUG-007 confirme cette fragilité du back-end : les contrôles de données reposent uniquement sur le front-end, alors qu'ils doivent être appliqués côté serveur.
+
 ## 9. Risques et remarques
 
-- **Validation du prix uniquement vérifiée côté front-end** : l'envoi direct d'un prix négatif à l'API (Postman) n'a pas été testé. Si le back-end ne valide pas, des données invalides peuvent être enregistrées.
 - **Gestion des erreurs back-end** : d'autres erreurs non encore identifiées risquent de produire le même 403 trompeur (voir analyse transverse).
 - **Protection API partielle** : la modification (PUT) et les endpoints catégories sans token n'ont pas été testés.
 - **Règles d'unicité non spécifiées** : à clarifier pour les produits et les catégories.
@@ -196,14 +214,14 @@ BUG-002 et BUG-006 présentent le même symptôme : une erreur liée aux donnée
 
 La partie publique est entièrement fonctionnelle : affichage du catalogue, recherche, filtrage, fiche détail produit et commande via WhatsApp. Le tableau de bord administrateur est opérationnel : authentification, protection des routes, CRUD des produits et des catégories. Les validations côté interface sont en place, l'injection de script est neutralisée et l'API refuse les opérations d'écriture sans authentification.
 
-Sur 31 cas de test, 24 sont réussis et 7 ont échoué, pour 6 anomalies distinctes, toutes situées dans l'espace d'administration : trois majeures liées à la gestion des erreurs (BUG-002, BUG-003, BUG-006), deux liées à l'absence de contrôle des doublons (BUG-004, BUG-005) et une mineure sur les codes HTTP de création (BUG-001).
+Sur 33 cas de test, 25 sont réussis et 8 ont échoué, pour 7 anomalies distinctes, toutes situées dans l'espace d'administration : quatre majeures, dont trois liées à la gestion des erreurs (BUG-002, BUG-003, BUG-006) et une liée à l'absence de validation côté back-end (BUG-007), deux liées à l'absence de contrôle des doublons (BUG-004, BUG-005) et une mineure sur les codes HTTP de création (BUG-001).
 
 **Recommandations avant mise en production :**
 1. Mettre en place une gestion globale des erreurs back-end (corrige BUG-002 et BUG-006) et gérer le token invalide côté front-end (BUG-003).
 2. Définir et implémenter la règle de suppression d'une catégorie contenant des produits (refus explicite ou réaffectation).
 3. Ajouter une contrainte d'unicité sur le nom des catégories et définir la règle pour les produits.
 4. Renvoyer 201 Created sur les endpoints de création.
-5. Ajouter les validations côté back-end (prix, longueur des champs) et les vérifier via Postman.
+5. Ajouter les validations côté back-end sur tous les champs (corrige BUG-007 et BUG-002) et les vérifier via Postman.
 6. Compléter les tests de sécurité : PUT sans token et endpoints catégories sans token.
 7. Tester l'affichage responsive sur mobile.
 8. Mettre en place des tests de régression automatisés sur les parcours critiques.
