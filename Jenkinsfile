@@ -1,6 +1,10 @@
 pipeline {
     agent any
 
+    triggers {
+        githubPush()
+    }
+
     tools {
         jdk 'JDK21'
         maven 'Maven'
@@ -17,7 +21,7 @@ pipeline {
         stage('Test') {
             steps {
                 dir('electrolink') {
-                    sh 'mvn test -DskipTest'
+                    sh 'mvn test'
                 }
             }
         }
