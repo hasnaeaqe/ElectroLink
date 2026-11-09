@@ -1,4 +1,9 @@
-package com.electrolink.service;
-
-public class ProductServiceTest {
-}
+//package com.electrolink.service;
+//
+//
+//import org.junit.jupiter.api.Test;
+//
+//@Test
+//
+//public class ProductServiceTest {
+//}
