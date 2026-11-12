@@ -1,4 +1,4 @@
-*.postman_collection.json
+ElectroLink API.postman_collection.json
 .env
 backup.sql
 .idea/
