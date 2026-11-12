@@ -1,2 +1,5 @@
 *.postman_collection.json
-.envbackup.sql
+.env
+backup.sql
+.idea/
+target/
