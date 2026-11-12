@@ -1,0 +1,45 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: electrolink-db
+    environment:
+      POSTGRES_DB: electrolink
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "5434:5432"          # 5433 bach ma ytsadamch m3a Postgres local dyalek
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME} -d electrolink"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./electrolink
+    container_name: electrolink-backend
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/electrolink
+      DB_USERNAME: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+    ports:
+      - "9090:9090"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./electrolink-front
+      args:
+        VITE_API_URL: http://localhost:9090
+    container_name: electrolink-front
+    ports:
+      - "5173:80"    
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
