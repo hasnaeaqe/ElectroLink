@@ -3,3 +3,4 @@
 backup.sql
 .idea/
 target/
+k8s/secret.yaml

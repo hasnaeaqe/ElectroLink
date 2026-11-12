@@ -1,0 +1,79 @@
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      containers:
+        - name: backend
+          image: electrolink-backend:latest
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 9090
+          envFrom:
+            - configMapRef:
+                name: backend-config
+            - secretRef:
+                name: electrolink-secret
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+spec:
+  type: ClusterIP
+  selector:
+    app: backend
+  ports:
+    - port: 80
+      targetPort: 9090
+      
+# apiVersion: apps/v1
+# kind: Deployment
+# metadata:
+#   name: backend
+# spec:
+#   replicas: 1
+#   selector:
+#     matchLabels:
+#       app: backend
+#   template:
+#     metadata:
+#       labels:
+#         app: backend
+#     spec:
+#       containers:
+#         - name: backend
+#           image: electrolink-backend:latest
+#           imagePullPolicy: Never
+#           ports:
+#             - containerPort: 9090
+#           env:
+#             - name: DB_URL
+#               value: jdbc:postgresql://postgres:5432/electrolink
+#             - name: SPRING_JPA_SHOW_SQL
+#               value: "false"
+#           envFrom:
+#             - secretRef:
+#                 name: electrolink-secret
+# ---
+# apiVersion: v1
+# kind: Service
+# metadata:
+#   name: backend
+# spec:
+#   type: LoadBalancer
+#   selector:
+#     app: backend
+#   ports:
+#     - port: 9090
+#       targetPort: 9090
