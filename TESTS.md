@@ -9,8 +9,8 @@
 | Technologies | Back-end Java Spring Boot, Front-end React, base PostgreSQL |
 | Version testée | Commit « docs: add ElectroLink project README » |
 | Testeuse | Hasnae Aqajjef |
-| Date d'exécution | 04/11/2026 |
-| Type de campagne | Tests fonctionnels manuels, tests négatifs, tests de sécurité de base et tests d'API avec Postman (approche boîte grise) |
+| Date d'exécution | 04/11/2026 (campagne initiale) · 13/11/2026 (vérification des corrections et régression) |
+| Type de campagne | Tests fonctionnels manuels, tests négatifs, tests de sécurité de base et tests d'API avec Postman (approche boîte grise) ; tests de régression API automatisés (Newman + Jenkins) |
 
 ## 2. Objectif
 
@@ -41,6 +41,9 @@ Remarque : l'application ne comporte pas de gestion des utilisateurs. Seul le co
 | Navigateur | Google Chrome + DevTools (onglets Network et Application) |
 | Base de données | PostgreSQL (vérification directe des données) |
 | Outil API | Postman |
+| Automatisation | Newman (exécution de la collection Postman en ligne de commande, rapport HTML htmlextra) |
+| Intégration continue | Jenkins (pipeline déclenché à chaque push sur GitHub) |
+| Conteneurisation | Docker Compose (environnement de test éphémère : PostgreSQL + backend) |
 
 ## 5. Approche de test
 
@@ -114,6 +117,8 @@ Remarque : l'application ne comporte pas de gestion des utilisateurs. Seul le co
 | TC-API-001 | Login API et récupération du token | POST /api/auth/login | 200 + token JWT + rôle ADMIN | 200, token renvoyé, rôle ADMIN | ✅ PASS |
 | TC-API-002 | Création d'un produit avec prix négatif via l'API | POST /api/products, token admin, price = -50 | 400 Bad Request, aucune insertion en base | **200 OK**, produit créé avec un prix négatif | ❌ FAIL (BUG-007) |
 
+Remarque : les résultats des sections 6.1 à 6.6 correspondent à la campagne initiale du 04/11/2026. L'état après corrections est présenté en section 11.
+
 ## 7. Synthèse
 
 ### 7.1 Par module
@@ -140,13 +145,15 @@ Remarque : 8 cas de test ont échoué pour 7 anomalies, car BUG-001 est à l'ori
 
 | ID | Titre | Cas de test | Sévérité | Priorité | Statut |
 |---|---|---|---|---|---|
-| BUG-001 | [Produits / Catégories] Les API de création renvoient 200 au lieu de 201 | TC-PROD-001, TC-CAT-001 | Mineure | Basse | Nouveau |
+| BUG-001 | [Produits / Catégories] Les API de création renvoient 200 au lieu de 201 | TC-PROD-001, TC-CAT-001 | Mineure | Basse | Partiellement corrigé |
 | BUG-002 | [Produits] Un nom de plus de 300 caractères renvoie 403 Forbidden et un message générique au lieu d'une erreur de validation | TC-PROD-010 | Majeure | Moyenne | Nouveau |
 | BUG-003 | [Authentification] Un token invalide affiche une page blanche au lieu de rediriger vers la connexion | TC-AUTH-008 | Majeure | Moyenne | Nouveau |
 | BUG-004 | [Catégories] Il est possible de créer deux catégories portant le même nom | TC-CAT-002 | Mineure | Moyenne | Nouveau |
 | BUG-005 | [Produits] Il est possible de créer deux produits portant le même nom | TC-PROD-011 | Mineure | Basse | Nouveau |
 | BUG-006 | [Catégories] La suppression d'une catégorie contenant des produits renvoie 403 Forbidden au lieu d'un refus explicite | TC-CAT-004 | Majeure | Moyenne | Nouveau |
-| BUG-007 | [Produits] L'API accepte un prix négatif : aucune validation côté back-end | TC-API-002 | Majeure | Haute | Nouveau |
+| BUG-007 | [Produits] L'API accepte un prix négatif : aucune validation côté back-end | TC-API-002 | Majeure | Haute | Corrigé et vérifié |
+| BUG-008 | [Produits] Une ressource inexistante (produit ou catégorie) renvoie 403 Forbidden au lieu de 404 Not Found | TC-PROD-012, TC-PROD-013, TC-PROD-014 | Majeure | Moyenne | Nouveau |
+| BUG-009 | [Sécurité] L'identifiant et le mot de passe administrateur sont affichés en clair dans les logs du backend | TC-SEC-004 | Majeure | Haute | Nouveau |
 
 ### Détail des anomalies
 
@@ -155,6 +162,9 @@ Remarque : 8 cas de test ont échoué pour 7 anomalies, car BUG-001 est à l'ori
 - Attendu : 201 Created (standard REST pour une création de ressource).
 - Obtenu : 200 OK sur POST /api/products et sur l'endpoint de création des catégories. Les éléments sont néanmoins correctement créés.
 - Impact : aucun impact visible pour l'administrateur, non-respect des conventions REST.
+
+- **Correction (13/11/2026)** : ajout de `@ResponseStatus(HttpStatus.CREATED)` sur l'endpoint de création des produits. `POST /api/products` renvoie désormais **201 Created** (vérifié par Newman en local et dans Jenkins, build #25).
+- **Reste à corriger** : la création d'une catégorie (`POST /api/categories`) renvoyait encore **200** lors de l'exécution du 13/11/2026. Appliquer la même annotation dans le contrôleur des catégories, puis renforcer l'assertion de la collection Postman (201 attendu).
 
 **BUG-002 — Erreur 403 et message générique sur un nom de produit trop long**
 - Étapes : se connecter → Produits → Ajouter → saisir un nom de plus de 300 caractères avec des données valides → Enregistrer.
@@ -196,16 +206,38 @@ Remarque : 8 cas de test ont échoué pour 7 anomalies, car BUG-001 est à l'ori
 - Recommandation : ajouter des annotations de validation sur le DTO (ex. @Positive sur le prix, @NotBlank et @Size sur le nom) et @Valid dans le contrôleur, combinées au gestionnaire d'erreurs global renvoyant 400.
 - Remarque méthodologique : une première exécution renvoyait 403 car le token n'était pas transmis. Le test a été corrigé (héritage de l'authentification de la collection) avant de conclure à l'anomalie.
 
+
+- **Correction (13/11/2026)** : ajout de `@NotNull` et `@Positive` sur le prix, de `@Valid` dans le contrôleur (création et modification) et d'un gestionnaire global des erreurs de validation (`@RestControllerAdvice`). `POST /api/products` avec `price = -50` renvoie désormais **400 Bad Request** avec le message « Le prix doit être supérieur à 0 », sans insertion en base.
+- **Vérification** : TC-API-002 automatisé dans la collection Postman, exécuté par Newman dans Jenkins à chaque push : ✅ PASS (build #25). Le test sert désormais de test de régression.
+
+**BUG-008 — Ressource inexistante renvoyée en 403 Forbidden au lieu de 404 Not Found**
+- Étapes : se connecter (token admin) → envoyer `PUT /api/products/35` ou `DELETE /api/products/34` sur des produits qui n'existent plus, ou `POST /api/products` avec une catégorie inexistante.
+- Attendu : **404 Not Found** (ou 400 pour une catégorie inexistante dans le corps de la requête) avec un message explicite (ex. « Produit introuvable »).
+- Obtenu : **403 Forbidden**. Les logs du backend montrent l'exception réelle : `RuntimeException: product not found with id:35` (ProductService.updateProduct).
+- Impact : l'administrateur et les clients de l'API pensent à un problème de droits alors que la ressource n'existe pas. Le problème a aussi été observé dans le pipeline Jenkins : sur une base vide, la création d'un produit lié à une catégorie inexistante renvoyait 403.
+- Recommandation : lever une exception dédiée (ex. `ResourceNotFoundException`) dans le service et la traduire en 404 dans le gestionnaire d'erreurs global.
+
+**BUG-009 — Mot de passe administrateur affiché en clair dans les logs**
+- Étapes : démarrer le backend (Docker ou Kubernetes) → consulter les logs (`docker compose logs backend` ou `kubectl logs deployment/backend`).
+- Attendu : aucune donnée sensible (mot de passe, token, secret) dans les logs.
+- Obtenu : au démarrage, l'Admin Seeder affiche l'adresse e-mail **et le mot de passe** du compte administrateur en clair (« Admin créé : … / … »).
+- Impact : les logs sont souvent consultés par plusieurs personnes ou envoyés vers des outils externes (supervision, CI). Toute personne ayant accès aux logs peut se connecter en tant qu'administrateur. Le mot de passe par défaut est en outre faible.
+- Recommandation : supprimer le mot de passe du message de log, lire les identifiants initiaux depuis des variables d'environnement (Secret), et imposer un mot de passe fort.
+
 ### Analyse transverse
 
 BUG-002 et BUG-006 présentent le même symptôme : une erreur liée aux données (champ trop long, contrainte de clé étrangère) est renvoyée sous forme de **403 Forbidden** à un administrateur authentifié. La cause probable est commune : les exceptions côté back-end ne sont pas gérées, Spring Boot redirige alors vers son endpoint d'erreur interne (/error), qui est bloqué par la configuration de Spring Security. Une correction unique est recommandée : un gestionnaire d'erreurs global (@ControllerAdvice) renvoyant des codes adaptés (400, 409) avec des messages explicites, et l'autorisation de l'endpoint /error.
 
 BUG-007 confirme cette fragilité du back-end : les contrôles de données reposent uniquement sur le front-end, alors qu'ils doivent être appliqués côté serveur.
 
+BUG-008 confirme l'analyse : toute exception non gérée (ressource introuvable, contrainte de données) se transforme en 403. La correction de BUG-007 a validé la solution recommandée : avec un gestionnaire d'erreurs global, l'erreur de validation renvoie bien **400** au lieu de 403. Étendre ce gestionnaire aux autres exceptions corrigerait BUG-002, BUG-006 et BUG-008.
+
 ## 9. Risques et remarques
 
 - **Gestion des erreurs back-end** : d'autres erreurs non encore identifiées risquent de produire le même 403 trompeur (voir analyse transverse).
 - **Protection API partielle** : la modification (PUT) et les endpoints catégories sans token n'ont pas été testés.
+- **Données sensibles dans les logs** : voir BUG-009.
+- **Couverture automatisée partielle** : seuls 7 scénarios API sont automatisés ; les autres anomalies (BUG-002 à BUG-006, BUG-008) ne sont pas encore couvertes par la collection Postman.
 - **Règles d'unicité non spécifiées** : à clarifier pour les produits et les catégories.
 - **Compatibilité mobile non vérifiée** : la commande via WhatsApp étant principalement utilisée sur smartphone, l'affichage responsive est à tester.
 - **Stockage du token dans le localStorage** : pratique courante mais exposée en cas de faille XSS ; le test XSS réalisé est positif.
@@ -225,3 +257,71 @@ Sur 33 cas de test, 25 sont réussis et 8 ont échoué, pour 7 anomalies distinc
 6. Compléter les tests de sécurité : PUT sans token et endpoints catégories sans token.
 7. Tester l'affichage responsive sur mobile.
 8. Mettre en place des tests de régression automatisés sur les parcours critiques.
+
+
+**Suivi des recommandations (13/11/2026) :** recommandation 4 partiellement réalisée (produits) ; recommandation 5 partiellement réalisée (prix) ; recommandation 8 réalisée pour l'API (Newman + Jenkins).
+
+## 11. Campagne de vérification et de régression (13/11/2026)
+
+### 11.1 Objectif
+
+Vérifier les corrections de BUG-001 et BUG-007, mettre en place des tests de régression API automatisés exécutés à chaque push, et compléter la campagne avec de nouveaux cas de test identifiés pendant la conteneurisation (Docker, Kubernetes).
+
+### 11.2 Automatisation des tests API
+
+La collection Postman a été rendue autonome et intégrée au pipeline Jenkins :
+
+- **Données de test indépendantes** : la collection crée sa propre catégorie et son propre produit, enregistre leurs identifiants (`categoryId`, `productId`) et les supprime en fin d'exécution. Elle fonctionne ainsi sur une base vide.
+- **Exécution** : Newman (`newman run ElectroLink-API.postman_collection.json --env-var baseUrl=...`), avec un rapport HTML (htmlextra).
+- **Pipeline Jenkins** : Build → Test → Package → Archive → démarrage d'un environnement de test éphémère (PostgreSQL + backend via Docker Compose) → tests Newman → archivage de `newman-report.html` → nettoyage de l'environnement.
+- **Règle de statut** : si un test API échoue, le build passe en **UNSTABLE** (orange) et le rapport reste disponible.
+
+| Étape | Requête | Assertions |
+|---|---|---|
+| 1 | POST /api/auth/login | 200, token récupéré |
+| 2 | POST /api/categories | Création 200 ou 201, enregistrement de `categoryId` |
+| 3 | POST /api/products | Création 200 ou 201, **201 Created (BUG-001)**, enregistrement de `productId` |
+| 4 | DELETE /api/products/{productId} | 200 ou 204 |
+| 5 | POST /api/products sans token | 403 |
+| 6 | POST /api/products avec price = -50 | **400 Bad Request (BUG-007)** |
+| 7 | DELETE /api/categories/{categoryId} | 200 ou 204 (nettoyage) |
+
+**Historique des builds :** avant correction, le pipeline était **UNSTABLE** et détectait automatiquement BUG-001 et BUG-007. Après correction, le build **#25** est **SUCCESS** : toutes les assertions passent.
+
+### 11.3 Re-test des anomalies corrigées
+
+| ID | Cas de test | Résultat attendu | Résultat obtenu (13/11/2026) | Statut |
+|---|---|---|---|---|
+| TC-PROD-001 | Création d'un produit valide | 201 Created | 201 Created | ✅ PASS |
+| TC-CAT-001 | Création d'une catégorie valide | 201 Created | 200 OK | ❌ FAIL (BUG-001, partie catégories) |
+| TC-API-002 | Création d'un produit avec prix négatif via l'API | 400 Bad Request, aucune insertion | 400 Bad Request, message « Le prix doit être supérieur à 0 » | ✅ PASS |
+
+### 11.4 Nouveaux cas de test
+
+| ID | Cas de test | Données | Résultat attendu | Résultat obtenu | Statut |
+|---|---|---|---|---|---|
+| TC-PROD-012 | Modification d'un produit inexistant | PUT /api/products/35, token admin | 404 Not Found + message | **403 Forbidden** (log : `product not found with id:35`) | ❌ FAIL (BUG-008) |
+| TC-PROD-013 | Suppression d'un produit inexistant | DELETE /api/products/34, token admin | 404 Not Found + message | **403 Forbidden** | ❌ FAIL (BUG-008) |
+| TC-PROD-014 | Création d'un produit avec une catégorie inexistante | POST /api/products, catégorie absente de la base | 400 ou 404 + message | **403 Forbidden** (observé dans Jenkins sur base vide) | ❌ FAIL (BUG-008) |
+| TC-SEC-004 | Absence de données sensibles dans les logs | Démarrage du backend | Aucun mot de passe ni secret dans les logs | Identifiant et mot de passe admin affichés en clair | ❌ FAIL (BUG-009) |
+
+### 11.5 État actuel
+
+| Indicateur | Campagne initiale (04/11) | État au 13/11 |
+|---|---|---|
+| Cas de test | 33 | 37 |
+| ✅ PASS | 25 | 27 |
+| ❌ FAIL | 8 | 10 |
+| Anomalies ouvertes | 7 | 8 (dont BUG-001 partiellement corrigé) |
+| Anomalies corrigées et vérifiées | 0 | 1 (BUG-007) |
+| Tests API automatisés | Exécution manuelle dans Postman | Exécutés par Newman dans Jenkins à chaque push |
+
+Le taux de réussite global reste stable (73 %), car la campagne a été élargie à 4 nouveaux cas qui révèlent 2 nouvelles anomalies. Les corrections apportées sont désormais protégées contre la régression par le pipeline d'intégration continue.
+
+### 11.6 Prochaines étapes
+
+1. Corriger la partie catégories de BUG-001 et renforcer l'assertion (201 attendu sur `POST /api/categories`).
+2. Étendre le gestionnaire d'erreurs global (404 pour les ressources introuvables, 400 pour les longueurs, 409 pour les conflits) : corrige BUG-002, BUG-006 et BUG-008.
+3. Retirer les données sensibles des logs (BUG-009).
+4. Ajouter à la collection Postman les cas TC-PROD-010 à TC-PROD-014 et TC-CAT-002 à TC-CAT-004, pour automatiser la vérification des anomalies restantes.
+5. Automatiser les parcours critiques de l'interface (connexion, BUG-003) avec Selenium.
