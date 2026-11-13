@@ -7,6 +7,8 @@ import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
 import java.util.List;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 
 @RestController
 @RequestMapping("/api/products")
@@ -29,13 +31,19 @@ public class ProductController {
         return productService.getProductById(id);
     }
 
+//    @PostMapping
+//    public Product createProduct(@Valid @RequestBody Product product){
+//        return productService.createProduct(product);
+//    }
+
     @PostMapping
-    public Product createProduct(@RequestBody Product product){
+    @ResponseStatus(HttpStatus.CREATED)
+    public Product createProduct(@Valid @RequestBody Product product){
         return productService.createProduct(product);
     }
 
     @PutMapping("/{id}")
-    public Product updateProduct(@PathVariable Long id, @RequestBody Product product){
+    public Product updateProduct(@PathVariable Long id, @Valid @RequestBody Product product){
         return productService.updateProduct(id, product);
     }
 

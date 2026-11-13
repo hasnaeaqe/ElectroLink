@@ -9,6 +9,8 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -26,6 +28,8 @@ public class Product {
     private String brand;
     private String description;
 
+    @NotNull(message = "Le prix est obligatoire")
+    @Positive(message = "Le prix doit être supérieur à 0")
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal price;
     private String imageUrl;
