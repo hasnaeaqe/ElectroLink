@@ -50,6 +50,54 @@
       "response": []
     },
     {
+      "name": "Create category",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Catégorie créée (200 ou 201)\", function () {\r\n    pm.expect(pm.response.code).to.be.oneOf([200, 201]);\r\n});\r\n\r\npm.collectionVariables.set(\"categoryId\", pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"name\": \"Catégorie Newman {{$timestamp}}\",\r\n  \"description\": \"Créée par les tests automatiques\",\r\n  \"imageUrl\": \"\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/categories",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "categories"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
       "name": "add product",
       "event": [
         {
@@ -77,7 +125,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n    \"name\": \" haasnae testing\",\r\n    \"price\": 989.99 ,\r\n     \"categoryId\" : 16\r\n}",
+          "raw": "{\r\n    \"name\": \" haasnae testing\",\r\n    \"price\": 989.99 ,\r\n    \"category\": { \"id\": {{categoryId}} }\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -212,7 +260,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n    \"name\": \" haasnae testing\",\r\n    \"price\": -989.99 ,\r\n     \"categoryId\" : 16\r\n}",
+          "raw": "{\r\n    \"name\": \" haasnae testing\",\r\n    \"price\": -989.99 ,\r\n    \"category\": { \"id\": {{categoryId}} }\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -231,6 +279,16 @@
         }
       },
       "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "categoryId",
+      "value": ""
+    },
+    {
+      "key": "productId",
+      "value": ""
     }
   ]
 }
