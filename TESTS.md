@@ -10,7 +10,7 @@
 | Version testée | Commit « docs: add ElectroLink project README » |
 | Testeuse | Hasnae Aqajjef |
 | Date d'exécution | 04/11/2026 (campagne initiale) · 13/11/2026 (vérification des corrections et régression) |
-| Type de campagne | Tests fonctionnels manuels, tests négatifs, tests de sécurité de base et tests d'API avec Postman (approche boîte grise) ; tests de régression API automatisés (Newman + Jenkins) |
+| Type de campagne | Tests fonctionnels manuels, tests négatifs, tests de sécurité de base et tests d'API avec Postman (approche boîte grise) ; tests de régression API automatisés (Newman + Jenkins) ; tests d'interface automatisés (Selenium) |
 
 ## 2. Objectif
 
@@ -28,7 +28,8 @@ Vérifier le bon fonctionnement du catalogue public et du tableau de bord admini
 **Non couverts dans cette campagne**
 - Tests de performance et de charge
 - Compatibilité multi-navigateurs et responsive mobile
-- Tests unitaires (JUnit) et tests automatisés de l'interface (Selenium)
+- Tests unitaires (JUnit)
+- Tests automatisés de l'interface (Selenium) : non couverts lors de la campagne initiale, ajoutés le 13/11/2026 (voir section 11.5)
 
 Remarque : l'application ne comporte pas de gestion des utilisateurs. Seul le compte administrateur a accès au tableau de bord.
 
@@ -44,6 +45,7 @@ Remarque : l'application ne comporte pas de gestion des utilisateurs. Seul le co
 | Automatisation | Newman (exécution de la collection Postman en ligne de commande, rapport HTML htmlextra) |
 | Intégration continue | Jenkins (pipeline déclenché à chaque push sur GitHub) |
 | Conteneurisation | Docker Compose (environnement de test éphémère : PostgreSQL + backend) |
+| Tests d'interface | Selenium 4 + JUnit 5 (Java, Maven), Page Object Model, Google Chrome, capture d'écran automatique en cas d'échec |
 
 ## 5. Approche de test
 
@@ -177,6 +179,9 @@ Remarque : 8 cas de test ont échoué pour 7 anomalies, car BUG-001 est à l'ori
 - Attendu : suppression du token invalide et redirection vers /admin/login avec un message (ex. « Session expirée, veuillez vous reconnecter »).
 - Obtenu : page blanche, aucune donnée affichée, aucun message.
 - Impact : l'administrateur est bloqué sans explication (cas réel : token expiré). Point positif : aucune donnée n'est exposée.
+- **Cause identifiée (13/11/2026)** : la route protégée `ProtectedRoute` (App.jsx) vérifie uniquement la présence du token dans le `localStorage`, et non sa validité. Avec un token invalide, le tableau de bord s'ouvre, l'API répond 403 et cette erreur n'est pas gérée côté front-end, d'où la page blanche.
+- **Correction suggérée** : ajouter un intercepteur de réponse Axios qui, sur 401 ou 403, supprime `adminToken` et redirige vers `/admin/login` avec un message.
+- **Test automatisé** : TC-AUTH-008 est automatisé avec Selenium (`SessionTest`) et échoue actuellement, avec capture d'écran de la page blanche. Il servira de test de régression après la correction.
 
 **BUG-004 — Doublon de catégorie autorisé**
 - Étapes : se connecter → Catégories → créer « Accessoires » → créer à nouveau « Accessoires ».
@@ -237,7 +242,7 @@ BUG-008 confirme l'analyse : toute exception non gérée (ressource introuvable,
 - **Gestion des erreurs back-end** : d'autres erreurs non encore identifiées risquent de produire le même 403 trompeur (voir analyse transverse).
 - **Protection API partielle** : la modification (PUT) et les endpoints catégories sans token n'ont pas été testés.
 - **Données sensibles dans les logs** : voir BUG-009.
-- **Couverture automatisée partielle** : seuls 7 scénarios API sont automatisés ; les autres anomalies (BUG-002 à BUG-006, BUG-008) ne sont pas encore couvertes par la collection Postman.
+- **Couverture automatisée partielle** : 7 scénarios API (Newman) et 4 scénarios d'interface (Selenium) sont automatisés ; les autres anomalies (BUG-002, BUG-004 à BUG-006, BUG-008) ne sont pas encore couvertes par des tests automatisés. Les tests Selenium ne sont pas encore intégrés au pipeline Jenkins.
 - **Règles d'unicité non spécifiées** : à clarifier pour les produits et les catégories.
 - **Compatibilité mobile non vérifiée** : la commande via WhatsApp étant principalement utilisée sur smartphone, l'affichage responsive est à tester.
 - **Stockage du token dans le localStorage** : pratique courante mais exposée en cas de faille XSS ; le test XSS réalisé est positif.
@@ -259,7 +264,7 @@ Sur 33 cas de test, 25 sont réussis et 8 ont échoué, pour 7 anomalies distinc
 8. Mettre en place des tests de régression automatisés sur les parcours critiques.
 
 
-**Suivi des recommandations (13/11/2026) :** recommandation 4 partiellement réalisée (produits) ; recommandation 5 partiellement réalisée (prix) ; recommandation 8 réalisée pour l'API (Newman + Jenkins).
+**Suivi des recommandations (13/11/2026) :** recommandation 4 partiellement réalisée (produits) ; recommandation 5 partiellement réalisée (prix) ; recommandation 8 réalisée pour l'API (Newman + Jenkins) et pour les parcours critiques de l'interface (Selenium, exécution locale).
 
 ## 11. Campagne de vérification et de régression (13/11/2026)
 
@@ -305,7 +310,27 @@ La collection Postman a été rendue autonome et intégrée au pipeline Jenkins 
 | TC-PROD-014 | Création d'un produit avec une catégorie inexistante | POST /api/products, catégorie absente de la base | 400 ou 404 + message | **403 Forbidden** (observé dans Jenkins sur base vide) | ❌ FAIL (BUG-008) |
 | TC-SEC-004 | Absence de données sensibles dans les logs | Démarrage du backend | Aucun mot de passe ni secret dans les logs | Identifiant et mot de passe admin affichés en clair | ❌ FAIL (BUG-009) |
 
-### 11.5 État actuel
+### 11.5 Automatisation des tests d'interface (Selenium)
+
+Un projet de tests séparé (`electrolink-ui-tests`) automatise les parcours critiques de l'interface dans un vrai navigateur Chrome.
+
+- **Outils** : Selenium 4, JUnit 5, Maven (Java 21).
+- **Organisation** : Page Object Model (une classe par page : `CatalogPage`, `LoginPage`, `DashboardPage`) et classe de base commune (`BaseTest`) qui ouvre un navigateur neuf avant chaque test.
+- **Preuves** : capture d'écran automatique dans `target/screenshots/` en cas d'échec.
+- **Sécurité** : le mot de passe administrateur n'est pas écrit dans le code ; il est fourni au lancement (`mvn test -Dadmin.password=...`).
+
+| ID | Cas de test | Classe | Résultat (13/11/2026) | Statut |
+|---|---|---|---|---|
+| TC-PUB-001 | Le catalogue (`/catalog`) affiche des produits avec leur prix | `CatalogTest` | Produits et prix affichés | ✅ PASS |
+| TC-AUTH-001 | Connexion avec des identifiants valides | `LoginTest` | Redirection vers `/admin/dashboard` | ✅ PASS |
+| TC-AUTH-002 | Connexion avec des identifiants incorrects | `LoginTest` | Message « Email ou mot de passe incorrect » affiché | ✅ PASS |
+| TC-AUTH-008 | Token falsifié → redirection vers la connexion | `SessionTest` | Page blanche, pas de redirection | ❌ FAIL (BUG-003) |
+
+**Résultat :** 4 tests exécutés, 3 réussis, 1 échec correspondant à l'anomalie connue BUG-003.
+
+**Remarque méthodologique :** lors de la première exécution, TC-PUB-001 échouait car le test visait une mauvaise adresse (`/catalogue` au lieu de `/catalog`). L'adresse a été vérifiée dans la configuration des routes React (`App.jsx`) et le test corrigé avant de conclure. Il s'agissait d'une erreur du test, pas de l'application.
+
+### 11.6 État actuel
 
 | Indicateur | Campagne initiale (04/11) | État au 13/11 |
 |---|---|---|
@@ -315,13 +340,15 @@ La collection Postman a été rendue autonome et intégrée au pipeline Jenkins 
 | Anomalies ouvertes | 7 | 8 (dont BUG-001 partiellement corrigé) |
 | Anomalies corrigées et vérifiées | 0 | 1 (BUG-007) |
 | Tests API automatisés | Exécution manuelle dans Postman | Exécutés par Newman dans Jenkins à chaque push |
+| Tests d'interface automatisés | Aucun | 4 tests Selenium (3 ✅, 1 ❌ BUG-003), exécution locale |
 
 Le taux de réussite global reste stable (73 %), car la campagne a été élargie à 4 nouveaux cas qui révèlent 2 nouvelles anomalies. Les corrections apportées sont désormais protégées contre la régression par le pipeline d'intégration continue.
 
-### 11.6 Prochaines étapes
+### 11.7 Prochaines étapes
 
 1. Corriger la partie catégories de BUG-001 et renforcer l'assertion (201 attendu sur `POST /api/categories`).
 2. Étendre le gestionnaire d'erreurs global (404 pour les ressources introuvables, 400 pour les longueurs, 409 pour les conflits) : corrige BUG-002, BUG-006 et BUG-008.
 3. Retirer les données sensibles des logs (BUG-009).
 4. Ajouter à la collection Postman les cas TC-PROD-010 à TC-PROD-014 et TC-CAT-002 à TC-CAT-004, pour automatiser la vérification des anomalies restantes.
-5. Automatiser les parcours critiques de l'interface (connexion, BUG-003) avec Selenium.
+5. Corriger BUG-003 (intercepteur Axios) et vérifier la correction avec le test Selenium `SessionTest`.
+6. Intégrer les tests Selenium au pipeline Jenkins (Chrome en mode headless) et ajouter de nouveaux parcours (création d'un produit depuis le tableau de bord, recherche et filtrage du catalogue).
