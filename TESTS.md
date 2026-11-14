@@ -9,7 +9,7 @@
 | Technologies | Back-end Java Spring Boot, Front-end React, base PostgreSQL |
 | Version testée | Commit « docs: add ElectroLink project README » |
 | Testeuse | Hasnae Aqajjef |
-| Date d'exécution | 04/11/2026 (campagne initiale) · 13/11/2026 (vérification des corrections et régression) |
+| Date d'exécution | 04/11/2026 (campagne initiale) · 13/11/2026 (vérification des corrections et régression) · 14/11/2026 (clôture de BUG-001) |
 | Type de campagne | Tests fonctionnels manuels, tests négatifs, tests de sécurité de base et tests d'API avec Postman (approche boîte grise) ; tests de régression API automatisés (Newman + Jenkins) ; tests d'interface automatisés (Selenium) |
 
 ## 2. Objectif
@@ -147,7 +147,7 @@ Remarque : 8 cas de test ont échoué pour 7 anomalies, car BUG-001 est à l'ori
 
 | ID | Titre | Cas de test | Sévérité | Priorité | Statut |
 |---|---|---|---|---|---|
-| BUG-001 | [Produits / Catégories] Les API de création renvoient 200 au lieu de 201 | TC-PROD-001, TC-CAT-001 | Mineure | Basse | Partiellement corrigé |
+| BUG-001 | [Produits / Catégories] Les API de création renvoient 200 au lieu de 201 | TC-PROD-001, TC-CAT-001 | Mineure | Basse | Corrigé et vérifié |
 | BUG-002 | [Produits] Un nom de plus de 300 caractères renvoie 403 Forbidden et un message générique au lieu d'une erreur de validation | TC-PROD-010 | Majeure | Moyenne | Nouveau |
 | BUG-003 | [Authentification] Un token invalide affiche une page blanche au lieu de rediriger vers la connexion | TC-AUTH-008 | Majeure | Moyenne | Nouveau |
 | BUG-004 | [Catégories] Il est possible de créer deux catégories portant le même nom | TC-CAT-002 | Mineure | Moyenne | Nouveau |
@@ -166,7 +166,8 @@ Remarque : 8 cas de test ont échoué pour 7 anomalies, car BUG-001 est à l'ori
 - Impact : aucun impact visible pour l'administrateur, non-respect des conventions REST.
 
 - **Correction (13/11/2026)** : ajout de `@ResponseStatus(HttpStatus.CREATED)` sur l'endpoint de création des produits. `POST /api/products` renvoie désormais **201 Created** (vérifié par Newman en local et dans Jenkins, build #25).
-- **Reste à corriger** : la création d'une catégorie (`POST /api/categories`) renvoyait encore **200** lors de l'exécution du 13/11/2026. Appliquer la même annotation dans le contrôleur des catégories, puis renforcer l'assertion de la collection Postman (201 attendu).
+- **Correction complémentaire (14/11/2026)** : ajout de `@ResponseStatus(HttpStatus.CREATED)` sur l'endpoint de création des catégories. `POST /api/categories` renvoie désormais **201 Created**. L'assertion de la collection Postman a été renforcée (201 attendu) et une étape de nettoyage (`DELETE /api/categories/{categoryId}`) a été ajoutée.
+- **Vérification** : Newman en local et dans Jenkins : 7 requêtes, 8 assertions, 0 échec ✅.
 
 **BUG-002 — Erreur 403 et message générique sur un nom de produit trop long**
 - Étapes : se connecter → Produits → Ajouter → saisir un nom de plus de 300 caractères avec des données valides → Enregistrer.
@@ -264,7 +265,7 @@ Sur 33 cas de test, 25 sont réussis et 8 ont échoué, pour 7 anomalies distinc
 8. Mettre en place des tests de régression automatisés sur les parcours critiques.
 
 
-**Suivi des recommandations (13/11/2026) :** recommandation 4 partiellement réalisée (produits) ; recommandation 5 partiellement réalisée (prix) ; recommandation 8 réalisée pour l'API (Newman + Jenkins) et pour les parcours critiques de l'interface (Selenium, exécution locale).
+**Suivi des recommandations (14/11/2026) :** recommandation 4 réalisée (produits et catégories renvoient 201) ; recommandation 5 partiellement réalisée (prix) ; recommandation 8 réalisée pour l'API (Newman + Jenkins) et pour les parcours critiques de l'interface (Selenium, exécution locale).
 
 ## 11. Campagne de vérification et de régression (13/11/2026)
 
@@ -284,7 +285,7 @@ La collection Postman a été rendue autonome et intégrée au pipeline Jenkins 
 | Étape | Requête | Assertions |
 |---|---|---|
 | 1 | POST /api/auth/login | 200, token récupéré |
-| 2 | POST /api/categories | Création 200 ou 201, enregistrement de `categoryId` |
+| 2 | POST /api/categories | **201 Created (BUG-001)**, enregistrement de `categoryId` |
 | 3 | POST /api/products | Création 200 ou 201, **201 Created (BUG-001)**, enregistrement de `productId` |
 | 4 | DELETE /api/products/{productId} | 200 ou 204 |
 | 5 | POST /api/products sans token | 403 |
@@ -293,12 +294,14 @@ La collection Postman a été rendue autonome et intégrée au pipeline Jenkins 
 
 **Historique des builds :** avant correction, le pipeline était **UNSTABLE** et détectait automatiquement BUG-001 et BUG-007. Après correction, le build **#25** est **SUCCESS** : toutes les assertions passent.
 
+Le 14/11/2026, après la correction de la partie catégories, le build **#29** est **SUCCESS** (7 requêtes, 8 assertions, 0 échec).
+
 ### 11.3 Re-test des anomalies corrigées
 
 | ID | Cas de test | Résultat attendu | Résultat obtenu (13/11/2026) | Statut |
 |---|---|---|---|---|
 | TC-PROD-001 | Création d'un produit valide | 201 Created | 201 Created | ✅ PASS |
-| TC-CAT-001 | Création d'une catégorie valide | 201 Created | 200 OK | ❌ FAIL (BUG-001, partie catégories) |
+| TC-CAT-001 | Création d'une catégorie valide | 201 Created | 201 Created (14/11/2026) | ✅ PASS |
 | TC-API-002 | Création d'un produit avec prix négatif via l'API | 400 Bad Request, aucune insertion | 400 Bad Request, message « Le prix doit être supérieur à 0 » | ✅ PASS |
 
 ### 11.4 Nouveaux cas de test
@@ -332,23 +335,22 @@ Un projet de tests séparé (`electrolink-ui-tests`) automatise les parcours cri
 
 ### 11.6 État actuel
 
-| Indicateur | Campagne initiale (04/11) | État au 13/11 |
+| Indicateur | Campagne initiale (04/11) | État au 14/11 |
 |---|---|---|
 | Cas de test | 33 | 37 |
-| ✅ PASS | 25 | 27 |
-| ❌ FAIL | 8 | 10 |
-| Anomalies ouvertes | 7 | 8 (dont BUG-001 partiellement corrigé) |
-| Anomalies corrigées et vérifiées | 0 | 1 (BUG-007) |
+| ✅ PASS | 25 | 28 |
+| ❌ FAIL | 8 | 9 |
+| Anomalies ouvertes | 7 | 7 |
+| Anomalies corrigées et vérifiées | 0 | 2 (BUG-001, BUG-007) |
 | Tests API automatisés | Exécution manuelle dans Postman | Exécutés par Newman dans Jenkins à chaque push |
 | Tests d'interface automatisés | Aucun | 4 tests Selenium (3 ✅, 1 ❌ BUG-003), exécution locale |
 
-Le taux de réussite global reste stable (73 %), car la campagne a été élargie à 4 nouveaux cas qui révèlent 2 nouvelles anomalies. Les corrections apportées sont désormais protégées contre la régression par le pipeline d'intégration continue.
+Le taux de réussite reste stable à 76 % (25/33 puis 28/37), alors que la campagne a été élargie à 4 nouveaux cas révélant 2 nouvelles anomalies. Les corrections apportées sont désormais protégées contre la régression par le pipeline d'intégration continue.
 
 ### 11.7 Prochaines étapes
 
-1. Corriger la partie catégories de BUG-001 et renforcer l'assertion (201 attendu sur `POST /api/categories`).
-2. Étendre le gestionnaire d'erreurs global (404 pour les ressources introuvables, 400 pour les longueurs, 409 pour les conflits) : corrige BUG-002, BUG-006 et BUG-008.
-3. Retirer les données sensibles des logs (BUG-009).
-4. Ajouter à la collection Postman les cas TC-PROD-010 à TC-PROD-014 et TC-CAT-002 à TC-CAT-004, pour automatiser la vérification des anomalies restantes.
-5. Corriger BUG-003 (intercepteur Axios) et vérifier la correction avec le test Selenium `SessionTest`.
-6. Intégrer les tests Selenium au pipeline Jenkins (Chrome en mode headless) et ajouter de nouveaux parcours (création d'un produit depuis le tableau de bord, recherche et filtrage du catalogue).
+1. Étendre le gestionnaire d'erreurs global (404 pour les ressources introuvables, 400 pour les longueurs, 409 pour les conflits) : corrige BUG-002, BUG-006 et BUG-008.
+2. Retirer les données sensibles des logs (BUG-009).
+3. Ajouter à la collection Postman les cas TC-PROD-010 à TC-PROD-014 et TC-CAT-002 à TC-CAT-004, pour automatiser la vérification des anomalies restantes.
+4. Corriger BUG-003 (intercepteur Axios) et vérifier la correction avec le test Selenium `SessionTest`.
+5. Intégrer les tests Selenium au pipeline Jenkins (Chrome en mode headless) et ajouter de nouveaux parcours (création d'un produit depuis le tableau de bord, recherche et filtrage du catalogue).
