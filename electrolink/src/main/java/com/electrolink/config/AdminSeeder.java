@@ -13,7 +13,7 @@ public class AdminSeeder {
    @Bean
    public CommandLineRunner createAdmin(UserRepository userRepository, PasswordEncoder passwordEncoder) {
        return args -> {
-           // Ila l'admin ma kaynch, kréyih
+           // 
            if (userRepository.findByEmail("hasnae@electrolink.com").isEmpty()) {
                User admin = new User();
                admin.setUsername("hasnae");
@@ -21,7 +21,8 @@ public class AdminSeeder {
                admin.setPassword(passwordEncoder.encode("admin123"));
                admin.setRole("ADMIN");
                userRepository.save(admin);
-               System.out.println("Admin créé : hasnae@electrolink.com / admin123");
+            //    System.out.println("Admin créé : hasnae@electrolink.com / admin123");
+            System.out.println("Admin créé : " + admin.getEmail());
            }
        };
    }
