@@ -4,6 +4,7 @@ import com.electrolink.exception.ConflictException;
 import com.electrolink.exception.ResourceNotFoundException;
 import com.electrolink.model.Category;
 import com.electrolink.repository.CategoryRepository;
+import com.electrolink.repository.ProductRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -11,9 +12,11 @@ import java.util.List;
 @Service
 public class CategoryService {
     private final CategoryRepository categoryRepository;
+    private final ProductRepository productRepository;
 
-    public CategoryService(CategoryRepository categoryRepository){
+    public CategoryService(CategoryRepository categoryRepository, ProductRepository productRepository){
         this.categoryRepository = categoryRepository;
+        this.productRepository = productRepository;
     }
 
     public List<Category> getAllCategories(){
@@ -50,6 +53,11 @@ public class CategoryService {
     public void deleteCategory(Long id){
         if (!categoryRepository.existsById(id)){
             throw new ResourceNotFoundException("Catégorie introuvable avec l'id : " + id);
+        }
+        long nbProduits = productRepository.countByCategoryId(id);
+        if (nbProduits > 0) {
+            throw new ConflictException("Impossible de supprimer cette catégorie : elle contient "
+                    + nbProduits + " produit(s). Supprimez ou déplacez-les d'abord.");
         }
         categoryRepository.deleteById(id);
     }
