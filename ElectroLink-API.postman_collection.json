@@ -195,6 +195,152 @@
       "response": []
     },
     {
+      "name": "delete product n'existe pas",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Produit inexistant → 404 (BUG-008)\", function () {\r\n    pm.response.to.have.status(404);\r\n});\r\n\r\npm.test(\"Message d'erreur explicite\", function () {\r\n    var jsonData = pm.response.json();\r\n    pm.expect(jsonData.message).to.include(\"Produit introuvable\");\r\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "DELETE",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"name\": \" haasnae testing\",\r\n    \"price\": -989.99 ,\r\n    \"category\": { \"id\": {{categoryId}} }\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/products/99999",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "products",
+            "99999"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "put inexistant product",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Modification produit inexistant → 404 (BUG-008)\", function () {\r\n    pm.response.to.have.status(404);\r\n});\r\n\r\npm.test(\"Message d'erreur explicite\", function () {\r\n    var jsonData = pm.response.json();\r\n    pm.expect(jsonData.message).to.include(\"Produit introuvable\");\r\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "PUT",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"name\": \"Produit modifié Newman\",\r\n    \"brand\": \"Test\",\r\n    \"description\": \"Test PUT produit inexistant\",\r\n    \"price\": 100,\r\n    \"stockQuantity\": 5,\r\n    \"imageUrl\": \"https://example.com/img.jpg\",\r\n    \"category\": { \"id\": {{categoryId}} }\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/products/999999",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "products",
+            "999999"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "add product catégorie inexistante",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Catégorie inexistante → 404 (BUG-008)\", function () {\r\n    pm.response.to.have.status(404);\r\n});\r\n\r\npm.test(\"Message d'erreur explicite\", function () {\r\n    var jsonData = pm.response.json();\r\n    pm.expect(jsonData.message).to.include(\"Catégorie introuvable\");\r\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"name\": \" haasnae testing\",\r\n    \"price\": 989.99 ,\r\n    \"category\":{ \"id\": 999999 }\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/products",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "products"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
       "name": "add-sans Token",
       "event": [
         {
@@ -324,6 +470,55 @@
             "api",
             "categories",
             "{{categoryId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "delete category inexistante",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Catégorie inexistante → 404 (BUG-008)\", function () {\r\n    pm.response.to.have.status(404);\r\n});\r\n\r\npm.test(\"Message d'erreur explicite\", function () {\r\n    var jsonData = pm.response.json();\r\n    pm.expect(jsonData.message).to.include(\"Catégorie introuvable\");\r\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "DELETE",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"name\": \"Catégorie Newman {{$timestamp}}\",\r\n  \"description\": \"Créée par les tests automatiques\",\r\n  \"imageUrl\": \"\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/categories/9999",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "categories",
+            "9999"
           ]
         }
       },

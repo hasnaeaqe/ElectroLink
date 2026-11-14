@@ -3,6 +3,7 @@ package com.electrolink.service;
 import com.electrolink.model.Category;
 import com.electrolink.repository.CategoryRepository;
 import org.springframework.stereotype.Service;
+import com.electrolink.exception.ResourceNotFoundException;
 
 import java.util.List;
 
@@ -18,13 +19,13 @@ public class CategoryService {
         return categoryRepository.findAll();
     }
     public Category getCategoryById(Long id){
-        return categoryRepository.findById(id).orElseThrow(()-> new RuntimeException("Category not found with id:" + id));
+        return categoryRepository.findById(id).orElseThrow(()-> new ResourceNotFoundException("Catégorie introuvable avec l'id : " + id));
     }
     public Category createCategory(Category category){
         return categoryRepository.save(category);
     }
     public Category updateCategory(Long id, Category category){
-        Category existeCategory = categoryRepository.findById(id).orElseThrow(()-> new RuntimeException("Category not found with id:" + id));
+        Category existeCategory = categoryRepository.findById(id).orElseThrow(()-> new ResourceNotFoundException("Catégorie introuvable avec l'id : " + id));
         existeCategory.setName(category.getName());
         existeCategory.setDescription(category.getDescription());
         existeCategory.setImageUrl(category.getImageUrl());
@@ -33,7 +34,7 @@ public class CategoryService {
     }
     public void deleteCategory(Long id){
         if (!categoryRepository.existsById(id)){
-            throw new RuntimeException("Category not found with id:"+ id);
+            throw new ResourceNotFoundException("Catégorie introuvable avec l'id : " + id);
         }
         categoryRepository.deleteById(id);
     }

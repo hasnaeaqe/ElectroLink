@@ -3,18 +3,33 @@ package com.electrolink.service;
 
 import com.electrolink.model.Product;
 import com.electrolink.repository.ProductRepository;
+
 import org.springframework.stereotype.Service;
+
+import com.electrolink.exception.ResourceNotFoundException;
+import com.electrolink.repository.CategoryRepository;
 
 import java.math.BigDecimal;
 import java.util.List;
+
 
 @Service
 
 public class ProductService {
     private final ProductRepository productRepository;
+    private final CategoryRepository categoryRepository;
 
-    public ProductService(ProductRepository productRepository) {
+    public ProductService(ProductRepository productRepository, CategoryRepository categoryRepository) {
         this.productRepository = productRepository;
+        this.categoryRepository = categoryRepository;
+    }
+
+
+    private void verifierCategorie(Product product) {
+        if (product.getCategory() != null && product.getCategory().getId() != null
+                && !categoryRepository.existsById(product.getCategory().getId())) {
+            throw new ResourceNotFoundException("Catégorie introuvable avec l'id : " + product.getCategory().getId());
+        }
     }
 
     public List<Product> getAllProducts(){
@@ -22,15 +37,17 @@ public class ProductService {
     }
 
     public Product getProductById(Long id){
-        return productRepository.findById(id).orElseThrow(()-> new RuntimeException("product not found with id:" + id));
+        return productRepository.findById(id).orElseThrow(()-> new ResourceNotFoundException("Produit introuvable avec l'id : " + id));
     }
 
     public Product createProduct(Product product){
+        verifierCategorie(product);
         return productRepository.save(product);
     }
 
     public Product updateProduct(Long id, Product product){
-        Product existeProduct = productRepository.findById(id).orElseThrow(()-> new RuntimeException("product not found with id:" + id));
+        Product existeProduct = productRepository.findById(id).orElseThrow(()-> new ResourceNotFoundException("Produit introuvable avec l'id : " + id));
+        verifierCategorie(product);
         existeProduct.setName(product.getName());
         existeProduct.setBrand(product.getBrand());
         existeProduct.setDescription(product.getDescription());
@@ -44,7 +61,7 @@ public class ProductService {
 
     public void deleteProduct(Long id){
         if (!productRepository.existsById(id)){
-            throw new RuntimeException("product not found with id:"+id);
+            throw new ResourceNotFoundException("Produit introuvable avec l'id : " + id);
         }
         productRepository.deleteById(id);
     }
