@@ -5,6 +5,7 @@ import com.electrolink.model.Category;
 import com.electrolink.service.CategoryService;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.HttpStatus;
+import jakarta.validation.Valid;
 
 import java.util.List;
 
@@ -30,12 +31,12 @@ public class CategoryController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Category createCategory(@RequestBody Category category){
+    public Category createCategory(@Valid @RequestBody Category category){
         return categoryService.createCategory(category);
     }
 
     @PutMapping("/{id}")
-    public Category updateCategory(@PathVariable Long id, @RequestBody Category category){
+    public Category updateCategory(@PathVariable Long id, @Valid @RequestBody Category category){
         return categoryService.updateCategory(id, category);
     }
 

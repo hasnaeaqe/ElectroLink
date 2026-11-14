@@ -57,7 +57,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"Catégorie créée : 201 Created (BUG-001)\", function () {\r\n    pm.response.to.have.status(201);\r\n});\r\n\r\npm.environment.unset(\"categoryId\");\r\npm.globals.unset(\"categoryId\");\r\npm.collectionVariables.set(\"categoryId\", pm.response.json().id);"
+              "pm.test(\"Code 201 Created (BUG-001)\", function () {\r\n    pm.response.to.have.status(201);\r\n});\r\n\r\nif (pm.response.code === 201) {\r\n    var jsonData = pm.response.json();\r\n    pm.environment.unset(\"categoryId\");\r\n    pm.globals.unset(\"categoryId\");\r\n    pm.collectionVariables.set(\"categoryId\", jsonData.id);\r\n    pm.collectionVariables.set(\"categoryName\", jsonData.name);\r\n}\r\n\r\n// pm.test(\"Catégorie créée : 201 Created (BUG-001)\", function () {\r\n//     pm.response.to.have.status(201);\r\n// });\r\n\r\n// pm.environment.unset(\"categoryId\");\r\n// pm.globals.unset(\"categoryId\");\r\n// pm.collectionVariables.set(\"categoryId\", pm.response.json().id);"
             ]
           }
         }
@@ -98,14 +98,14 @@
       "response": []
     },
     {
-      "name": "add product",
+      "name": "Create category doublons",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"Produit créé (200 ou 201)\", function () {\r\n    pm.expect(pm.response.code).to.be.oneOf([200, 201]);\r\n});\r\n\r\npm.test(\"Code 201 Created (BUG-001)\", function () {\r\n    pm.response.to.have.status(201);\r\n});\r\n\r\npm.collectionVariables.set(\"productId\", pm.response.json().id);"
+              "pm.test(\"Catégorie en doublon → 409 (BUG-004)\", function () {\r\n    pm.response.to.have.status(409);\r\n});\r\n\r\npm.test(\"Message indiquant que la catégorie existe déjà\", function () {\r\n    var jsonData = pm.response.json();\r\n    pm.expect(jsonData.message).to.include(\"existe déjà\");\r\n});"
             ]
           }
         }
@@ -125,7 +125,160 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n    \"name\": \" haasnae testing\",\r\n    \"price\": 989.99 ,\r\n    \"category\": { \"id\": {{categoryId}} }\r\n}",
+          "raw": "{\r\n    \"name\": \"{{categoryName}}\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/categories",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "categories"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "add product",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Produit créé (200 ou 201)\", function () {\r\n    pm.expect(pm.response.code).to.be.oneOf([200, 201]);\r\n});\r\n\r\npm.test(\"Code 201 Created (BUG-001)\", function () {\r\n    pm.response.to.have.status(201);\r\n});\r\n\r\nif (pm.response.code === 201) {\r\n    var jsonData = pm.response.json();\r\n    pm.environment.unset(\"productId\");\r\n    pm.globals.unset(\"productId\");\r\n    pm.collectionVariables.set(\"productId\", jsonData.id);\r\n    pm.collectionVariables.set(\"productName\", jsonData.name);\r\n}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"name\": \"Produit Newman {{$timestamp}}\",\r\n    \"brand\": \"Test\",\r\n    \"description\": \"Produit créé par Newman\",\r\n    \"price\": 100,\r\n    \"stockQuantity\": 5,\r\n    \"imageUrl\": \"https://example.com/img.jpg\",\r\n    \"category\": { \"id\": {{categoryId}} }\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/products",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "products"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "add product doublons",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Produit en doublon → 409 (BUG-005)\", function () {\r\n    pm.response.to.have.status(409);\r\n});\r\n\r\npm.test(\"Message indiquant que le produit existe déjà\", function () {\r\n    pm.expect(pm.response.json().message).to.include(\"existe déjà\");\r\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"name\": \"{{productName}}\",\r\n    \"brand\": \"Test\",\r\n    \"description\": \"Doublon\",\r\n    \"price\": 100,\r\n    \"stockQuantity\": 5,\r\n    \"imageUrl\": \"https://example.com/img.jpg\",\r\n    \"category\": { \"id\": {{categoryId}} }\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/products",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "products"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "add product nom trop long",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"longName\", \"A\".repeat(300));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Nom trop long → 400 (BUG-002)\", function () {\r\n    pm.response.to.have.status(400);\r\n});\r\n\r\npm.test(\"Message indiquant la longueur maximale\", function () {\r\n    pm.expect(pm.response.json().name).to.include(\"255\");\r\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"name\": \"{{longName}}\",\r\n    \"brand\": \"Test\",\r\n    \"description\": \"Nom trop long\",\r\n    \"price\": 100,\r\n    \"stockQuantity\": 5,\r\n    \"imageUrl\": \"https://example.com/img.jpg\",\r\n    \"category\": { \"id\": {{categoryId}} }\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -536,6 +689,18 @@
     },
     {
       "key": "token",
+      "value": ""
+    },
+    {
+      "key": "categoryName",
+      "value": ""
+    },
+    {
+      "key": "longName",
+      "value": ""
+    },
+    {
+      "key": "productName",
       "value": ""
     }
   ]

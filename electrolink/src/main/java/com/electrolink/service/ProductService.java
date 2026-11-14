@@ -3,9 +3,9 @@ package com.electrolink.service;
 
 import com.electrolink.model.Product;
 import com.electrolink.repository.ProductRepository;
+import com.electrolink.exception.ConflictException;
 
 import org.springframework.stereotype.Service;
-
 import com.electrolink.exception.ResourceNotFoundException;
 import com.electrolink.repository.CategoryRepository;
 
@@ -41,14 +41,23 @@ public class ProductService {
     }
 
     public Product createProduct(Product product){
+        String name = product.getName().trim();
+        if (productRepository.existsByNameIgnoreCase(name)) {
+            throw new ConflictException("Un produit avec le nom « " + name + " » existe déjà");
+        }
+        product.setName(name);
         verifierCategorie(product);
         return productRepository.save(product);
     }
 
     public Product updateProduct(Long id, Product product){
         Product existeProduct = productRepository.findById(id).orElseThrow(()-> new ResourceNotFoundException("Produit introuvable avec l'id : " + id));
+        String name = product.getName().trim();
+        if (productRepository.existsByNameIgnoreCaseAndIdNot(name, id)) {
+            throw new ConflictException("Un produit avec le nom « " + name + " » existe déjà");
+        }
         verifierCategorie(product);
-        existeProduct.setName(product.getName());
+        existeProduct.setName(name);
         existeProduct.setBrand(product.getBrand());
         existeProduct.setDescription(product.getDescription());
         existeProduct.setPrice(product.getPrice());
