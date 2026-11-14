@@ -4,6 +4,7 @@ package com.electrolink.controller;
 import com.electrolink.model.Category;
 import com.electrolink.service.CategoryService;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.http.HttpStatus;
 
 import java.util.List;
 
@@ -28,6 +29,7 @@ public class CategoryController {
     }
 
     @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
     public Category createCategory(@RequestBody Category category){
         return categoryService.createCategory(category);
     }
