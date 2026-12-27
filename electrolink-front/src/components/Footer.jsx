@@ -11,7 +11,7 @@ export default function Footer() {
             ElectroLink<span className="text-electro-cyan">.</span>
           </Link>
           <p className="text-gray-300 text-lg leading-relaxed mb-10">
-            Votre boutique tech N°1 au Maroc. Smartphones, AirPods, casques et chargeurs originaux. 
+            Votre boutique tech au Maroc. Smartphones, AirPods, casques et chargeurs originaux. 
             <span className="text-electro-cyan font-bold"> Livraison rapide partout au Maroc.</span>
           </p>
           <div className="flex items-center gap-5">

@@ -11,7 +11,7 @@ export default function Navbar() {
   const handleSearch = (e) => {
     e.preventDefault();
     if (searchQuery.trim() !== "") {
-      navigate(`/catalog?search=${searchQuery}`);
+      navigate(`/catalog?search=${encodeURIComponent(searchQuery.trim())}`);
       setIsSearchOpen(false);
       setSearchQuery("");
     }
@@ -29,9 +29,9 @@ export default function Navbar() {
 
           
           <div className="hidden lg:flex items-center gap-14 text-lg text-gray-300 font-bold">
-            <NavLink to="/" className={({ isActive }) => isActive ? "text-electro-cyan border-b-2 border-electro-cyan pb-1" : "hover:text-white transition-colors"}>Home</NavLink>
-            <NavLink to="/catalog" className={({ isActive }) => isActive ? "text-electro-cyan border-b-2 border-electro-cyan pb-1" : "hover:text-white transition-colors"}>Catalog</NavLink>
-            <NavLink to="/about" className={({ isActive }) => isActive ? "text-electro-cyan border-b-2 border-electro-cyan pb-1" : "hover:text-white transition-colors"}>About</NavLink>
+            <NavLink to="/" className={({ isActive }) => isActive ? "text-electro-cyan border-b-2 border-electro-cyan pb-1" : "hover:text-white transition-colors"}>Accueil</NavLink>
+            <NavLink to="/catalog" className={({ isActive }) => isActive ? "text-electro-cyan border-b-2 border-electro-cyan pb-1" : "hover:text-white transition-colors"}>Catalogue</NavLink>
+            <NavLink to="/about" className={({ isActive }) => isActive ? "text-electro-cyan border-b-2 border-electro-cyan pb-1" : "hover:text-white transition-colors"}>À propos</NavLink>
           </div>
 
           
@@ -44,7 +44,7 @@ export default function Navbar() {
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search products..."
+                  placeholder="Rechercher un produit..."
                   className="bg-electro-card border border-electro-border text-white px-5 py-3 rounded-full text-lg w-[400px] focus:outline-none focus:border-electro-cyan"
                   autoFocus
                 />
@@ -65,7 +65,7 @@ export default function Navbar() {
 
             
             <a 
-              href="https://wa.me/212612345678?text=Salam%2C%20bghit%20n3ref%20chi%20haja%203la%20l%27produits%20dial%20ElectroLink." 
+              href="https://wa.me/212612345678?text=Bonjour%2C%20je%20souhaite%20avoir%20des%20informations%20sur%20les%20produits%20ElectroLink." 
               target="_blank" 
               rel="noreferrer"
               className="hidden md:flex items-center gap-2 bg-[#25D366] text-white px-8 py-4 rounded-full text-lg font-bold hover:bg-[#128C7E] transition-all shadow-[0_0_15px_rgba(37,211,102,0.4)]"
@@ -76,7 +76,7 @@ export default function Navbar() {
             
             <Link 
               to="/admin/login" 
-              title="Admin Access"
+              title="Espace admin"
               className="hidden md:flex items-center justify-center w-10 h-10 rounded-full bg-electro-card border border-electro-border text-gray-600 hover:text-electro-cyan hover:border-electro-cyan/50 transition-all opacity-40 hover:opacity-100"
             >
               <Lock className="w-4 h-4" />
@@ -114,21 +114,21 @@ export default function Navbar() {
               onClick={() => setIsMobileMenuOpen(false)}
               className={({ isActive }) => `text-2xl font-bold p-4 rounded-2xl ${isActive ? "bg-electro-cyan/10 text-electro-cyan" : "text-white hover:bg-electro-card"}`}
             >
-              Home
+              Accueil
             </NavLink>
             <NavLink 
               to="/catalog" 
               onClick={() => setIsMobileMenuOpen(false)}
               className={({ isActive }) => `text-2xl font-bold p-4 rounded-2xl ${isActive ? "bg-electro-cyan/10 text-electro-cyan" : "text-white hover:bg-electro-card"}`}
             >
-              Catalog
+              Catalogue
             </NavLink>
             <NavLink 
               to="/about" 
               onClick={() => setIsMobileMenuOpen(false)}
               className={({ isActive }) => `text-2xl font-bold p-4 rounded-2xl ${isActive ? "bg-electro-cyan/10 text-electro-cyan" : "text-white hover:bg-electro-card"}`}
             >
-              About
+              À propos
             </NavLink>
 
             
@@ -138,7 +138,7 @@ export default function Navbar() {
               rel="noreferrer"
               className="mt-6 flex items-center justify-center gap-2 bg-[#25D366] text-white px-8 py-4 rounded-full text-xl font-bold shadow-lg"
             >
-              <MessageCircle className="w-6 h-6" /> Contact via WhatsApp
+              <MessageCircle className="w-6 h-6" /> Contacter via WhatsApp
             </a>
 
             
@@ -147,7 +147,7 @@ export default function Navbar() {
               onClick={() => setIsMobileMenuOpen(false)}
               className="mt-4 flex items-center justify-center gap-2 text-gray-600 hover:text-electro-cyan transition-all opacity-40 hover:opacity-100 text-sm"
             >
-              <Lock className="w-4 h-4" /> Admin Access
+              <Lock className="w-4 h-4" /> Espace admin
             </Link>
           </div>
         </div>

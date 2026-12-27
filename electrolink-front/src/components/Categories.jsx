@@ -76,7 +76,7 @@ export default function Categories() {
                 
 
                 <span className="text-xs text-electro-cyan bg-electro-cyan/10 px-3 py-1 rounded-full border border-electro-cyan/20">
-                  {cat.productsCount || cat.itemsCount || "Explore"}
+                  {cat.productsCount || cat.itemsCount || "Explorer"}
                 </span>
               </div>
 

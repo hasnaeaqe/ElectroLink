@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import axios from 'axios';
 import { Tag, ChevronLeft, ChevronRight, Filter, DollarSign, Search, Sparkles, Package } from 'lucide-react';
+import { formatPrice } from '../utils/formatPrice';
 
 export default function Catalog() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -167,7 +168,7 @@ const filteredProducts = products
 
 
             <h3 className="text-xl font-bold text-white mb-6 flex items-center gap-2 border-t border-electro-border pt-6">
-              <DollarSign className="w-5 h-5 text-cyan-400" /> Prix (Dhs)
+              <DollarSign className="w-5 h-5 text-cyan-400" /> Prix (MAD)
             </h3>
             <div className="flex items-center gap-3">
               <div className="relative w-full">
@@ -254,7 +255,7 @@ const filteredProducts = products
 
                       <div className="mt-auto pt-4 border-t border-electro-border flex items-center justify-between">
                         <span className="text-2xl font-extrabold text-white">
-                          {product.price} <span className="text-sm text-cyan-400">Dhs</span>
+                          {formatPrice(product.price)} <span className="text-sm text-cyan-400">MAD</span>
                         </span>
                         <span className="text-sm font-bold text-cyan-400 group-hover:translate-x-1 transition-transform flex items-center gap-1">
                           Voir <ChevronRight className="w-4 h-4" />

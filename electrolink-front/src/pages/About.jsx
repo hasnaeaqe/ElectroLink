@@ -14,17 +14,13 @@ export default function About() {
         <h1 className="text-5xl md:text-7xl font-extrabold text-white max-w-4xl mx-auto leading-tight mb-8">
           Votre Partenaire Tech <br />
           <span className="text-transparent bg-clip-text bg-gradient-to-r from-electro-cyan to-electro-blue">
-            N°1 au Maroc.
+            au Maroc.
           </span>
         </h1>
         
         <p className="text-gray-300 text-xl md:text-2xl max-w-3xl mx-auto leading-relaxed font-medium mb-4">
           Depuis notre création, ElectroLink s'engage à fournir les meilleurs smartphones, AirPods, casques et accessoires originaux. 
           <span className="text-white font-bold"> Nous croyons que la technologie doit être accessible à tous,</span> avec une livraison rapide et un service client irréprochable.
-        </p>
-        
-        <p className="text-electro-cyan font-bold text-lg" dir="rtl">
-          "التكنولوجيا ببساطة، من أجلك."
         </p>
       </section>
 
@@ -46,7 +42,7 @@ export default function About() {
               L'aventure <span className="text-electro-cyan font-bold">ElectroLink</span> a commencé avec une idée simple : offrir des produits technologiques originaux à des prix compétitifs, avec une expérience d'achat simple et sécurisée pour les Marocains.
             </p>
             <p className="text-gray-300 text-lg leading-relaxed mb-8">
-              Aujourd'hui, nous sommes fiers de servir des milliers de clients à travers le Royaume. Nous travaillons directement avec des distributeurs agréés pour garantir la qualité de chaque produit que nous vendons.
+              Aujourd'hui, notre catalogue réunit smartphones, audio et accessoires. Vous choisissez votre produit en ligne, puis vous finalisez votre commande simplement sur WhatsApp.
             </p>
             
             <div className="flex flex-col gap-4">
@@ -56,11 +52,11 @@ export default function About() {
               </div>
               <div className="flex items-center gap-3">
                 <CheckCircle2 className="w-6 h-6 text-electro-cyan shrink-0" />
-                <span className="text-gray-200 text-lg font-medium">Partenariats directs avec les marques</span>
+                <span className="text-gray-200 text-lg font-medium">Commande simple via WhatsApp</span>
               </div>
               <div className="flex items-center gap-3">
                 <CheckCircle2 className="w-6 h-6 text-electro-cyan shrink-0" />
-                <span className="text-gray-200 text-lg font-medium">Service client à l'écoute 7j/7</span>
+                <span className="text-gray-200 text-lg font-medium">Livraison partout au Maroc</span>
               </div>
             </div>
           </div>
@@ -81,7 +77,7 @@ export default function About() {
             </div>
             <h3 className="text-2xl font-extrabold text-white mb-3">100% Original</h3>
             <p className="text-gray-400 text-lg leading-relaxed">
-              Tous nos produits sont certifiés originaux et scellés d'usine. Aucune contrefaçon, que des produits de qualité.
+              Tous nos produits sont originaux et scellés d'usine. Aucune contrefaçon, que des produits de qualité.
             </p>
           </div>
 
@@ -101,7 +97,7 @@ export default function About() {
             </div>
             <h3 className="text-2xl font-extrabold text-white mb-3">Support WhatsApp</h3>
             <p className="text-gray-400 text-lg leading-relaxed">
-              Une équipe dédiée est disponible 7j/7 sur WhatsApp pour répondre à toutes vos questions et vous conseiller.
+              Posez vos questions directement sur WhatsApp et recevez un conseil avant de commander.
             </p>
           </div>
         </div>
@@ -130,20 +126,20 @@ export default function About() {
         <div className="bg-gradient-to-r from-electro-card to-electro-bg border border-electro-border rounded-3xl p-12">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
             <div>
-              <p className="text-4xl md:text-5xl font-extrabold text-electro-cyan mb-2">+1000</p>
-              <p className="text-gray-400 text-lg font-bold">Clients Satisfaits</p>
+              <p className="text-xl md:text-4xl font-extrabold text-electro-cyan mb-2">100%</p>
+              <p className="text-gray-400 text-lg font-bold">Produits originaux</p>
             </div>
             <div>
-              <p className="text-4xl md:text-5xl font-extrabold text-electro-cyan mb-2">+500</p>
-              <p className="text-gray-400 text-lg font-bold">Produits en Stock</p>
+              <p className="text-xl md:text-4xl font-extrabold text-electro-cyan mb-2">Maroc</p>
+              <p className="text-gray-400 text-lg font-bold">Livraison partout</p>
             </div>
             <div>
-              <p className="text-4xl md:text-5xl font-extrabold text-electro-cyan mb-2">4.9/5</p>
-              <p className="text-gray-400 text-lg font-bold">Note Moyenne</p>
+              <p className="text-xl md:text-4xl font-extrabold text-electro-cyan mb-2">WhatsApp</p>
+              <p className="text-gray-400 text-lg font-bold">Commande directe</p>
             </div>
             <div>
-              <p className="text-4xl md:text-5xl font-extrabold text-electro-cyan mb-2">7j/7</p>
-              <p className="text-gray-400 text-lg font-bold">Support Client</p>
+              <p className="text-xl md:text-4xl font-extrabold text-electro-cyan mb-2">MAD</p>
+              <p className="text-gray-400 text-lg font-bold">Prix affichés clairement</p>
             </div>
           </div>
         </div>
@@ -152,11 +148,8 @@ export default function About() {
       <section className="px-6 max-w-[1400px] mx-auto text-center">
         <div className="bg-gradient-to-r from-electro-card to-electro-bg border border-electro-border rounded-3xl p-12">
           <h2 className="text-4xl md:text-5xl font-extrabold text-white mb-6">Prêt à Commander ?</h2>
-          <p className="text-gray-400 text-xl mb-4 max-w-2xl mx-auto">
+          <p className="text-gray-400 text-xl mb-10 max-w-2xl mx-auto">
             Découvrez notre catalogue de produits tech originaux et commandez directement via WhatsApp.
-          </p>
-          <p className="text-electro-cyan font-bold text-lg mb-10" dir="rtl">
-            "جاهز للطلب؟ اطلب الآن عبر واتساب."
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link 

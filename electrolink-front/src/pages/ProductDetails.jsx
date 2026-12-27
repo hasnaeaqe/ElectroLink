@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import axios from 'axios';
 import { ArrowLeft, ShieldCheck, Truck, MessageCircle, Tag, Package, CheckCircle2 } from 'lucide-react';
+import { formatPrice } from '../utils/formatPrice';
 
 export default function ProductDetails() {
   const { id } = useParams();
@@ -26,18 +27,38 @@ export default function ProductDetails() {
 
   const handleWhatsAppOrder = () => {
     if (!product) return;
-    const phoneNumber = "212612345678"; // ⚠️ BEDDEL HAD L'NUMERO
-    const message = encodeURIComponent(
-      `NOUVELLE COMMANDE - ELECTROLINK* ✨\n\n` +
-      `Salam, bghit ncommandi had l'produit:\n\n` +
-      `Produit: ${product.name}\n` +
-      `Marque: ${product.brand || 'N/A'}\n` +
-      `Prix: ${product.price} MAD\n` +
-      `Lien: ${window.location.href}\n\n` +
-      `Wach mazal kayn f l'stock?\n` +
-      `Bghit n3ref tafasil dial l'livraison.\n\n` +
-      `Merci! `
-    );
+    const phoneNumber = "212612345678"; // Numéro d'exemple
+    const prix = formatPrice(product.price);
+    const enStock = product.stockQuantity > 0;
+
+    const lignes = [
+      'Bonjour,',
+      '',
+      enStock
+        ? 'Je souhaite commander le produit suivant sur ElectroLink :'
+        : 'Ce produit est affiché en rupture de stock sur ElectroLink. Pouvez-vous me dire quand il sera de nouveau disponible ?',
+      '',
+      `*Produit :* ${product.name}`,
+      product.brand ? `*Marque :* ${product.brand}` : null,
+      `*Prix unitaire :* ${prix} MAD`,
+      enStock ? '*Quantité :* 1' : null,
+      `*Lien :* ${window.location.href}`,
+      ...(enStock
+        ? [
+            '',
+            '*Mes informations de livraison*',
+            'Nom complet : ',
+            'Ville : ',
+            'Adresse : ',
+            '',
+            'Merci de me confirmer la disponibilité, les frais et le délai de livraison.',
+          ]
+        : []),
+      '',
+      'Cordialement.',
+    ];
+
+    const message = encodeURIComponent(lignes.filter((ligne) => ligne !== null).join('\n'));
     window.open(`https://wa.me/${phoneNumber}?text=${message}`, '_blank');
   };
 
@@ -92,7 +113,7 @@ export default function ProductDetails() {
 
           <div className="flex items-end gap-3 mb-8 bg-[#050B14] border border-electro-border rounded-2xl p-6 w-fit">
             <span className="text-3xl md:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500">
-              {product.price}
+              {formatPrice(product.price)}
             </span>
             <span className="text-2xl font-bold text-gray-400 mb-2">MAD</span>
           </div>

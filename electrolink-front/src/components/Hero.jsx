@@ -10,21 +10,19 @@ export default function Hero() {
         SMARTPHONES, AIRPODS & ACCESSOIRES AU MAROC
       </div>
 
-      <h1 className="text-6xl md:text-8xl font-extrabold text-white max-w-5xl leading-tight tracking-tight">
-        UPGRADE YOUR <br />
+      <h1 className="text-5xl sm:text-6xl md:text-8xl font-extrabold text-white max-w-5xl leading-tight tracking-tight">
+        LA TECH ORIGINALE, <br />
         <span className="text-transparent bg-clip-text bg-gradient-to-r from-electro-cyan to-electro-blue">
-          DIGITAL LIFE.
+          LIVRÉE CHEZ VOUS.
         </span>
       </h1>
 
-      <div className="mt-8 text-gray-300 max-w-4xl text-lg md:text-xl leading-relaxed" dir="rtl">
+      <div className="mt-8 text-gray-300 max-w-4xl text-lg md:text-xl leading-relaxed">
         <p>
-          اشترِ هواتفك الذكية، إيربودس، سماعات الرأس والشواحن الأصلية. 
-          <span className="text-white font-bold"> التوصيل متاح لجميع أنحاء المغرب</span>، 
-          مع تأكيد الطلب عبر واتساب قبل الشحن.
+          Smartphones, écouteurs et accessoires originaux, <span className="text-white font-bold">livrés partout au Maroc</span>.
         </p>
-        <p className="mt-4 text-electro-cyan font-bold text-xl md:text-2xl">
-          اشترِ الآن، ونحن نوصل إليك حتى باب دارك.
+        <p className="mt-4 text-electro-cyan font-bold text-xl md:text-2xl" dir="rtl" lang="ar">
+          طلب دابا، وغادي يوصلك حتى لباب دارك.
         </p>
       </div>
 
@@ -33,11 +31,11 @@ export default function Hero() {
           to="/catalog" 
           className="flex items-center justify-center gap-2 bg-gradient-to-r from-electro-blue to-electro-cyan text-white px-10 py-4 rounded-full text-lg font-bold hover:opacity-90 transition shadow-[0_0_20px_rgba(0,229,255,0.4)]"
         >
-          <ShoppingBag className="w-5 h-5" /> Shop Now
+          <ShoppingBag className="w-5 h-5" /> Voir le catalogue
         </Link>
 
         <a 
-          href="https://wa.me/212612345678?text=Salam%2C%20bghit%20ncommandi%20chi%20haja%20mn%20ElectroLink." 
+          href="https://wa.me/212612345678?text=Bonjour%2C%20je%20souhaite%20passer%20une%20commande%20sur%20ElectroLink.%20Pouvez-vous%20m%27aider%20%3F" 
           target="_blank" 
           rel="noreferrer"
           className="flex items-center justify-center gap-2 bg-[#25D366] text-white px-10 py-4 rounded-full text-lg font-bold hover:bg-[#128C7E] transition shadow-[0_0_20px_rgba(37,211,102,0.3)]"
@@ -50,26 +48,26 @@ export default function Hero() {
          <div className="w-full h-[400px] md:h-[550px] rounded-2xl relative overflow-hidden">
             <img 
               src="/hero-image.png" 
-              alt="ElectroShop" 
+              alt="Produits ElectroLink" 
               className="w-full h-full object-cover" 
             />
             <div className="absolute inset-0 bg-gradient-to-t from-electro-bg via-transparent to-transparent"></div>
             
             <div className="absolute bottom-10 left-10 text-left">
-              <p className="text-electro-cyan text-sm font-bold tracking-widest mb-2">ELECTROSHOP</p>
+              <p className="text-electro-cyan text-sm font-bold tracking-widest mb-2">ELECTROLINK</p>
               <h3 className="text-white text-2xl md:text-3xl font-bold">iPhone, AirPods, PS5 & Plus</h3>
             </div>
          </div>
       </div>
 
-      <div className="mt-16 w-full grid grid-cols-2 md:grid-cols-4 gap-8 border-t border-electro-border pt-10" dir="rtl">
+      <div className="mt-16 w-full grid grid-cols-2 md:grid-cols-4 gap-8 border-t border-electro-border pt-10">
         {[
-          { icon: ShieldCheck, title: "أصلي 100%", sub: "منتجات مغلفة" },
-          { icon: ShieldCheck, title: "ضمان", sub: "دعم مباشر" },
-          { icon: Truck, title: "توصيل لجميع أنحاء المغرب", sub: "شحن سريع" },
-          { icon: Star, title: "تأكيد عبر واتساب", sub: "قبل الشحن" },
+          { icon: ShieldCheck, title: "100% original", sub: "Produits scellés" },
+          { icon: ShieldCheck, title: "Garantie", sub: "Support direct" },
+          { icon: Truck, title: "Livraison partout au Maroc", sub: "Expédition rapide" },
+          { icon: Star, title: "Confirmation WhatsApp", sub: "Avant l'expédition" },
         ].map((item, i) => (
-          <div key={i} className="flex items-center gap-4 text-right justify-center md:justify-start">
+          <div key={i} className="flex items-center gap-4 text-left">
             <item.icon className="w-8 h-8 text-electro-cyan shrink-0" />
             <div>
               <p className="text-white text-base font-bold">{item.title}</p>
