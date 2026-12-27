@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react';
 import {
   Plus,
@@ -19,7 +18,9 @@ const initialFormData = {
   name: '',
   brand: '',
   price: '',
+  stockQuantity: '',
   description: '',
+  specifications: '',
   imageUrl: '',
   categoryId: ''
 };
@@ -45,7 +46,9 @@ export default function ProductFormModal({
         name: product.name || '',
         brand: product.brand || '',
         price: product.price ?? '',
+        stockQuantity: product.stockQuantity ?? 0,
         description: product.description || '',
+        specifications: product.specifications || '',
         imageUrl: product.imageUrl || '',
         categoryId: product.category?.id
           ? String(product.category.id)
@@ -118,11 +121,24 @@ export default function ProductFormModal({
       return;
     }
 
+    const stockQuantity = Number(formData.stockQuantity);
+
+    if (
+      formData.stockQuantity === '' ||
+      !Number.isInteger(stockQuantity) ||
+      stockQuantity < 0
+    ) {
+      setError('Veuillez saisir un stock valide (nombre entier, 0 ou plus).');
+      return;
+    }
+
     const payload = {
       name: formData.name.trim(),
       brand: formData.brand.trim(),
       price,
+      stockQuantity,
       description: formData.description.trim(),
+      specifications: formData.specifications.trim(),
       imageUrl: formData.imageUrl.trim(),
       category: {
         id: Number(formData.categoryId)
@@ -276,6 +292,25 @@ export default function ProductFormModal({
                 </div>
               </div>
 
+              {/* STOCK */}
+              <div className="md:col-span-2">
+                <label className={labelClass}>
+                  Quantité en stock *
+                </label>
+
+                <input
+                  required
+                  min="0"
+                  step="1"
+                  type="number"
+                  name="stockQuantity"
+                  value={formData.stockQuantity}
+                  onChange={handleChange}
+                  placeholder="0"
+                  className={inputClass}
+                />
+              </div>
+
               {/* CATEGORY */}
               <div className="md:col-span-2">
                 <label className={labelClass}>
@@ -382,6 +417,25 @@ export default function ProductFormModal({
               value={formData.description}
               onChange={handleChange}
               placeholder="Décrivez les caractéristiques et les avantages du produit..."
+              className="w-full resize-y rounded-xl border border-electro-border bg-electro-bg px-4 py-3 text-base font-medium text-white placeholder:text-gray-500 placeholder:font-normal outline-none transition focus:border-electro-cyan focus:ring-2 focus:ring-electro-cyan/20"
+            />
+          </section>
+
+          {/* SPECIFICATIONS */}
+          <section>
+            <div className="mb-4 flex items-center gap-2">
+              <CheckCircle2 size={19} className="text-electro-cyan" />
+              <h3 className="text-base font-extrabold text-white">
+                Spécifications
+              </h3>
+            </div>
+
+            <textarea
+              name="specifications"
+              rows="4"
+              value={formData.specifications}
+              onChange={handleChange}
+              placeholder="Une spécification par ligne, ex : 256 Go de stockage"
               className="w-full resize-y rounded-xl border border-electro-border bg-electro-bg px-4 py-3 text-base font-medium text-white placeholder:text-gray-500 placeholder:font-normal outline-none transition focus:border-electro-cyan focus:ring-2 focus:ring-electro-cyan/20"
             />
           </section>
